@@ -1,0 +1,930 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:#0c1623;color:#e2edf7}
+.app{display:flex;flex-direction:column;min-height:100vh}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:.65rem 1.25rem;background:linear-gradient(135deg,#0a2a3a 0%,#0d3347 60%,#0b3d3a 100%);border-bottom:1px solid rgba(29,158,117,0.25);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.3)}
+.tlogo{display:flex;align-items:center;gap:11px}
+.ticon{width:36px;height:36px;background:linear-gradient(135deg,#00a862,#007a48);border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(255,255,255,0.1),0 2px 6px rgba(0,168,98,0.3)}
+.ticon svg{width:20px;height:20px;fill:white}
+.tname{font-size:15px;font-weight:600;color:#f0faf6;letter-spacing:0.01em}
+.tsub{font-size:10px;color:rgba(160,220,200,0.7);letter-spacing:0.02em}
+.tright{display:flex;align-items:center;gap:12px}
+.livebadge{display:flex;align-items:center;gap:5px;background:rgba(29,158,117,0.2);border:0.5px solid rgba(29,158,117,0.45);border-radius:20px;padding:4px 11px;font-size:11px;color:#5de0b0;font-weight:500}
+.lpulse{width:6px;height:6px;border-radius:50%;background:#1d9e75;animation:blink 1.3s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.ttime{font-size:13px;font-weight:500;color:#e8f6f2}
+.tdate{font-size:10px;color:rgba(160,210,195,0.65);text-align:right}
+.talert{position:relative;width:28px;height:28px;border:0.5px solid rgba(255,255,255,0.15);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,0.07);transition:background .15s}
+.talert:hover{background:rgba(255,255,255,0.13)}
+.talert svg{width:14px;height:14px;fill:rgba(200,235,225,0.85)}
+.abadge{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#e24b4a;color:white;font-size:8px;font-weight:500;display:flex;align-items:center;justify-content:center;border:1.5px solid #0c2f40}
+
+.navbar{display:flex;align-items:center;gap:0;padding:0 1.25rem;background:linear-gradient(135deg,#0c2f40 0%,#0e3a4e 100%);border-bottom:1px solid rgba(29,158,117,0.18);overflow-x:auto}
+.navitem{display:flex;align-items:center;gap:6px;padding:.6rem 1rem;font-size:12px;font-weight:500;color:rgba(180,220,210,0.65);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,background .15s;user-select:none}
+.navitem:hover{color:rgba(220,245,235,0.95);background:rgba(255,255,255,0.05)}
+.navitem.active{color:#4dd8a8;border-bottom-color:#1d9e75;background:rgba(29,158,117,0.1)}
+.navitem svg{width:13px;height:13px;fill:currentColor;flex-shrink:0}
+.navdivider{width:0.5px;height:18px;background:rgba(29,158,117,0.2);margin:0 4px}
+
+.content{padding:1rem 1.25rem;flex:1;background:#0c1623}
+.section{display:none}
+.section.active{display:block}
+
+.krow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.kpi{background:#111d2b;border:0.5px solid #1e3048;border-radius:12px;padding:.85rem 1rem;position:relative;overflow:hidden}
+.kacc{position:absolute;left:0;top:0;bottom:0;width:3px}
+.klbl{font-size:11px;color:#7a9bb8;margin-bottom:4px;font-weight:500}
+.kval{font-size:26px;font-weight:500;line-height:1.1}
+.kfoot{font-size:11px;color:#4e6e8a;margin-top:4px}
+.ktrend{font-size:11px;font-weight:500;margin-top:3px}
+.up{color:#3ecfa0}.dn{color:#f07070}.nt{color:#f0b84a}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.grid31{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-bottom:1rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1rem}
+.panel{background:#111d2b;border:0.5px solid #1e3048;border-radius:12px;padding:1rem 1.25rem}
+.ph{font-size:13px;font-weight:500;color:#e2edf7;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.phl{display:flex;align-items:center;gap:7px}
+.pd{width:7px;height:7px;border-radius:50%}
+.pdg{background:#1d9e75}.pdb{background:#378add}.pda{background:#ef9f27}.pdr{background:#e24b4a}.pdp{background:#7f77dd}
+
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#7a9bb8}
+.li{display:flex;align-items:center;gap:4px}
+.lsq{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+.mapwrap{background:#192536;border-radius:8px;padding:.75rem;position:relative;min-height:260px}
+.msvg{width:100%;height:auto;display:block}
+.mpin{cursor:pointer}
+.mtooltip{position:absolute;background:#111d2b;border:0.5px solid #253c55;border-radius:9px;padding:9px 13px;font-size:12px;color:#e2edf7;pointer-events:none;display:none;z-index:50;min-width:160px}
+.mtooltip strong{display:block;font-weight:500;margin-bottom:5px;color:#e2edf7}
+.mtr{display:flex;justify-content:space-between;gap:14px;color:#7a9bb8;margin-top:3px;font-size:11px}
+
+.trow{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0}
+.tid{width:54px;font-weight:500;color:#e2edf7;flex-shrink:0}
+.tbb{flex:1;height:7px;background:#192536;border-radius:4px;overflow:hidden}
+.tbf{height:100%;border-radius:4px}
+.tpc{width:30px;text-align:right;color:#7a9bb8;font-size:11px}
+.tbadge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500}
+.bg{background:rgba(29,158,117,0.18);color:#4dd8a8}.ba{background:rgba(239,159,39,0.15);color:#f0b84a}.br{background:rgba(226,75,74,0.15);color:#f07070}.bgr{background:rgba(255,255,255,0.08);color:#8aa5bf}
+
+.aitem{display:flex;gap:9px;padding:7px 0;border-bottom:0.5px solid #1e3048;font-size:12px;align-items:flex-start}
+.aitem:last-child{border-bottom:none}
+.at{font-size:11px;color:#4e6e8a;min-width:38px;padding-top:1px}
+.aic{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;font-weight:500}
+.aig{background:rgba(29,158,117,0.2);color:#4dd8a8}.aia{background:rgba(239,159,39,0.15);color:#f0b84a}.air{background:rgba(226,75,74,0.15);color:#f07070}
+.atx{color:#e2edf7;line-height:1.4}
+
+.spec-wrap{overflow-x:auto}
+.stbl{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}
+.stbl th{text-align:left;color:#7a9bb8;font-weight:500;padding:6px 10px;border-bottom:0.5px solid #253c55;font-size:11px;white-space:nowrap}
+.stbl td{padding:7px 10px;border-bottom:0.5px solid #1e3048;color:#e2edf7;vertical-align:middle}
+.stbl tr:last-child td{border-bottom:none}
+.stbl tr:hover td{background:#192536}
+.chip{font-size:10px;padding:3px 9px;border-radius:10px;font-weight:500;display:inline-block}
+.cg{background:rgba(29,158,117,0.18);color:#4dd8a8}.ca{background:rgba(239,159,39,0.15);color:#f0b84a}.cr{background:rgba(226,75,74,0.15);color:#f07070}.cgr{background:rgba(255,255,255,0.08);color:#8aa5bf}
+.fbar{display:flex;align-items:center;gap:5px}
+.fbg{width:48px;height:5px;background:#192536;border-radius:3px;overflow:hidden}
+.fbf{height:100%;border-radius:3px}
+
+.gcard{background:#192536;border-radius:10px;padding:.85rem 1rem;display:flex;align-items:center;gap:12px}
+.gcircle{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;flex-shrink:0}
+.gname{font-size:13px;font-weight:500;color:#e2edf7}
+.gmeta{font-size:11px;color:#7a9bb8;margin-top:2px}
+.gpbar{flex:1;height:5px;background:#1e3048;border-radius:3px;overflow:hidden;margin-top:6px}
+.gpfill{height:100%;border-radius:3px;background:#1d9e75}
+
+.tankcard{background:#192536;border-radius:10px;padding:.85rem;text-align:center}
+.tvis{position:relative;width:40px;height:64px;margin:0 auto 6px;border:1.5px solid #253c55;border-radius:4px;overflow:hidden;background:#111d2b}
+.tfill{position:absolute;bottom:0;left:0;right:0;transition:height 1.2s ease}
+.tnm{font-size:11px;font-weight:500;color:#7a9bb8;margin-bottom:5px}
+.tpct{font-size:13px;font-weight:500;color:#e2edf7}
+.tst{font-size:10px;margin-top:2px;font-weight:500}
+.tsop{color:#3ecfa0}.tsma.nt{color:#f0b84a}.tsoff{color:#5a7a97}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.scard{background:#192536;border-radius:10px;padding:.85rem 1rem}
+.slbl{font-size:11px;color:#7a9bb8;margin-bottom:4px}
+.sval{font-size:22px;font-weight:500;color:#e2edf7}
+.sunit{font-size:11px;color:#4e6e8a}
+
+.gauge-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gcw{text-align:center}
+.gcw svg{width:100%;max-width:100px}
+.gcl{font-size:11px;color:#7a9bb8;margin-top:4px}
+.gcv{font-size:13px;font-weight:500;color:#e2edf7}
+
+.rtpulse{animation:rtfade 2s infinite}
+@keyframes rtfade{0%,100%{opacity:1}50%{opacity:.6}}
+
+.filter-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.fbtn{font-size:11px;padding:4px 12px;border-radius:20px;border:0.5px solid #253c55;background:#192536;color:#7a9bb8;cursor:pointer;font-family:var(--font-sans)}
+.fbtn.active{background:rgba(29,158,117,0.2);color:#4dd8a8;border-color:rgba(29,158,117,0.5)}
+</style>
+
+<div class="app">
+
+<div class="topbar">
+  <div class="tlogo">
+    <div class="ticon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.3L20 8.5v7L12 19.7 4 15.5v-7L12 4.3z"/><circle cx="12" cy="12" r="2.4"/></svg></div>
+    <div><div class="tname">Irrigation Control Center</div><div class="tsub">Water Distribution &amp; Irrigation Authority</div></div>
+  </div>
+  <div class="tright">
+    <div class="livebadge"><span class="lpulse"></span>Live</div>
+    <div class="talert"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="abadge" id="alertCount">3</span></div>
+    <div>
+      <div class="ttime" id="clock">--:--:--</div>
+      <div class="tdate" id="ddate"></div>
+    </div>
+  </div>
+</div>
+
+<div class="navbar" id="navbar">
+  <div class="navitem active" data-sec="overview">
+    <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Overview
+  </div>
+  <div class="navdivider"></div>
+  <div class="navitem" data-sec="map">
+    <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Infrastructure Map
+  </div>
+  <div class="navdivider"></div>
+  <div class="navitem" data-sec="tanks">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H7v-2h5v2zm5-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Tanks
+  </div>
+  <div class="navdivider"></div>
+  <div class="navitem" data-sec="groups">
+    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Groups
+  </div>
+  <div class="navdivider"></div>
+  <div class="navitem" data-sec="analytics">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>Analytics
+  </div>
+  <div class="navdivider"></div>
+  <div class="navitem" data-sec="alerts">
+    <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Alerts <span id="nav-alert-badge" style="background:#e24b4a;color:white;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:4px">3</span>
+  </div>
+  <div class="navdivider"></div>
+  <div class="navitem" data-sec="specs">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>Specifications
+  </div>
+</div>
+
+<div class="content">
+
+<!-- OVERVIEW -->
+<div class="section active" id="sec-overview">
+  <div class="krow">
+    <div class="kpi"><div class="kacc" style="background:#378add"></div><div class="klbl">Total Groups</div><div class="kval" style="color:#185fa5">8</div><div class="kfoot">8 zones · 31 stations</div></div>
+    <div class="kpi"><div class="kacc" style="background:#1d9e75"></div><div class="klbl">Operational</div><div class="kval" style="color:#3ecfa0" id="k-op">38</div><div class="ktrend up" id="k-optr">+2 since 06:00</div></div>
+    <div class="kpi"><div class="kacc" style="background:#e24b4a"></div><div class="klbl">Offline</div><div class="kval" style="color:#a32d2d" id="k-off">6</div><div class="ktrend dn">3 unplanned</div></div>
+    <div class="kpi"><div class="kacc" style="background:#ef9f27"></div><div class="klbl">Maintenance</div><div class="kval" style="color:#ba7517">4</div><div class="ktrend nt">2 scheduled today</div></div>
+    <div class="kpi"><div class="kacc" style="background:#7f77dd"></div><div class="klbl">System Health</div><div class="kval" style="color:#534ab7" id="k-health">79%</div><div class="ktrend up" id="k-htr">+1.4% vs yesterday</div></div>
+  </div>
+  <div class="grid31">
+    <div class="panel">
+      <div class="ph"><div class="phl"><span class="pd pdb"></span>Throughput — last 6 hrs (ML/hr)</div><span style="font-size:11px;color:#4e6e8a" id="ov-tp">24.0 ML/hr now</span></div>
+      <div style="position:relative;width:100%;height:180px"><canvas id="lineOv"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="phl"><span class="pd pdg"></span>Status split</div></div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="position:relative;width:110px;height:110px;flex-shrink:0"><canvas id="donutOv"></canvas></div>
+        <div style="flex:1;font-size:12px" id="donut-leg"></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="ph"><div class="phl"><span class="pd pdg"></span>Group utilization</div></div>
+      <div style="position:relative;width:100%;height:180px"><canvas id="barOv"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="phl"><span class="pd pdr"></span>Latest alerts</div></div>
+      <div id="ov-alerts"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div class="section" id="sec-map">
+  <div class="panel" style="margin-bottom:10px">
+    <div class="ph">
+      <div class="phl"><span class="pd pdb"></span>Dubai infrastructure map — live station status</div>
+      <div class="leg"><span class="li"><span class="lsq" style="background:#1d9e75"></span>Operational</span><span class="li"><span class="lsq" style="background:#ef9f27"></span>Maintenance</span><span class="li"><span class="lsq" style="background:#e24b4a"></span>Offline</span></div>
+    </div>
+    <!-- Zone legend bar -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:11px;">
+      <span style="display:flex;align-items:center;gap:4px;color:#7a9bb8"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#378add44;border:1px solid #378add88"></span>Zone 1 — Deira / Old Dubai</span>
+      <span style="display:flex;align-items:center;gap:4px;color:#7a9bb8"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#7f77dd44;border:1px solid #7f77dd88"></span>Zone 2 — Bur Dubai / Creek</span>
+      <span style="display:flex;align-items:center;gap:4px;color:#7a9bb8"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#1d9e7544;border:1px solid #1d9e7588"></span>Zone 3 — Downtown / Business Bay</span>
+      <span style="display:flex;align-items:center;gap:4px;color:#7a9bb8"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#ef9f2744;border:1px solid #ef9f2788"></span>Zone 4 — Jumeirah / Al Safa</span>
+      <span style="display:flex;align-items:center;gap:4px;color:#7a9bb8"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#d85a3044;border:1px solid #d85a3088"></span>Zone 5 — Al Quoz / Industrial</span>
+      <span style="display:flex;align-items:center;gap:4px;color:#7a9bb8"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#5dcaa544;border:1px solid #5dcaa588"></span>Zone 6 — Dubai Marina / JLT</span>
+      <span style="display:flex;align-items:center;gap:4px;color:#7a9bb8"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e24b4a44;border:1px solid #e24b4a88"></span>Zone 7 — JAFZA / Jebel Ali</span>
+      <span style="display:flex;align-items:center;gap:4px;color:#7a9bb8"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#c084fc44;border:1px solid #c084fc88"></span>Zone 8 — Sharjah Border / Mirdif</span>
+    </div>
+    <div class="mapwrap" id="mapwrap" style="min-height:340px">
+      <svg class="msvg" viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" id="mapsvg" style="background:#0d1c2e;border-radius:6px">
+
+        <!-- ===== BACKGROUND GRID ===== -->
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>
+          </pattern>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+        </defs>
+        <rect width="760" height="400" fill="url(#grid)"/>
+
+        <!-- ===== PERSIAN GULF (coastline top) ===== -->
+        <path d="M0 0 L760 0 L760 95 Q700 75 640 80 Q580 85 540 70 Q490 55 440 65 Q390 72 350 60 Q300 48 260 58 Q210 68 170 55 Q130 45 90 60 Q50 72 0 65 Z" fill="#0a1f35" opacity="0.9"/>
+        <!-- Gulf water shimmer lines -->
+        <path d="M30 30 Q200 20 400 28 Q580 36 740 25" stroke="#1d5a8a" stroke-width="0.6" fill="none" opacity="0.4"/>
+        <path d="M20 50 Q220 38 440 46 Q620 52 750 42" stroke="#1d5a8a" stroke-width="0.5" fill="none" opacity="0.3"/>
+        <text x="380" y="40" text-anchor="middle" font-size="11" fill="#2d7abf" font-family="sans-serif" opacity="0.7" letter-spacing="3">PERSIAN GULF</text>
+
+        <!-- ===== DUBAI CREEK (diagonal line splitting Deira from Bur Dubai) ===== -->
+        <path d="M210 68 Q220 100 215 135 Q210 160 220 185 Q228 205 225 230" stroke="#378add" stroke-width="2.5" fill="none" opacity="0.7"/>
+        <text x="200" y="152" font-size="8" fill="#378add" font-family="sans-serif" opacity="0.8" transform="rotate(-80,200,152)">Dubai Creek</text>
+
+        <!-- ===== SHEIKH ZAYED ROAD (main artery diagonal) ===== -->
+        <path d="M225 230 Q280 250 340 240 Q430 225 510 220 Q580 215 640 210 Q700 205 760 200" stroke="#4e6e8a" stroke-width="1.5" fill="none" stroke-dasharray="6,3" opacity="0.6"/>
+        <text x="470" y="212" font-size="8" fill="#4e6e8a" font-family="sans-serif" opacity="0.7">Sheikh Zayed Road</text>
+
+        <!-- ===== EMIRATES ROAD (upper artery) ===== -->
+        <path d="M240 100 Q380 90 520 95 Q620 98 760 92" stroke="#2d4a6a" stroke-width="1" fill="none" stroke-dasharray="4,4" opacity="0.5"/>
+        <text x="460" y="89" font-size="7.5" fill="#2d4a6a" font-family="sans-serif" opacity="0.6">Emirates Road</text>
+
+        <!-- ====================================================== -->
+        <!-- ZONE 1 — DEIRA / OLD DUBAI (NE, above creek, near gulf) -->
+        <!-- ====================================================== -->
+        <polygon points="10,68 210,68 215,135 205,185 170,210 120,220 60,215 10,200" 
+          fill="#378add" fill-opacity="0.12" stroke="#378add" stroke-width="1.2" stroke-opacity="0.5"/>
+        <!-- Zone label -->
+        <text x="105" y="110" text-anchor="middle" font-size="9.5" font-weight="600" fill="#378add" font-family="sans-serif" opacity="0.9">ZONE 1</text>
+        <text x="105" y="123" text-anchor="middle" font-size="8.5" fill="#378add" font-family="sans-serif" opacity="0.75">Deira · Old Dubai</text>
+        <text x="105" y="135" text-anchor="middle" font-size="7.5" fill="#5a8ab8" font-family="sans-serif" opacity="0.65">Al Nahda · Al Qusais</text>
+        <!-- District sub-boundary (Al Nahda internal) -->
+        <line x1="100" y1="68" x2="108" y2="215" stroke="#378add" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.3"/>
+
+        <!-- ====================================================== -->
+        <!-- ZONE 8 — SHARJAH BORDER / MIRDIF (far NE corner)      -->
+        <!-- ====================================================== -->
+        <polygon points="210,68 400,68 400,95 380,110 330,115 280,120 240,100 215,135 210,68"
+          fill="#c084fc" fill-opacity="0.1" stroke="#c084fc" stroke-width="1" stroke-opacity="0.4"/>
+        <text x="305" y="88" text-anchor="middle" font-size="9.5" font-weight="600" fill="#c084fc" font-family="sans-serif" opacity="0.9">ZONE 8</text>
+        <text x="305" y="100" text-anchor="middle" font-size="8" fill="#c084fc" font-family="sans-serif" opacity="0.7">Mirdif · Al Rashidiya</text>
+        <text x="305" y="111" text-anchor="middle" font-size="7.5" fill="#a070d0" font-family="sans-serif" opacity="0.6">Airport · Al Ghusais</text>
+
+        <!-- ====================================================== -->
+        <!-- ZONE 2 — BUR DUBAI / CREEK (west of creek, historic)   -->
+        <!-- ====================================================== -->
+        <polygon points="10,200 60,215 120,220 170,210 205,185 220,230 210,270 170,280 100,275 50,260 10,245"
+          fill="#7f77dd" fill-opacity="0.12" stroke="#7f77dd" stroke-width="1.2" stroke-opacity="0.5"/>
+        <text x="110" y="245" text-anchor="middle" font-size="9.5" font-weight="600" fill="#9d96e8" font-family="sans-serif" opacity="0.9">ZONE 2</text>
+        <text x="110" y="258" text-anchor="middle" font-size="8.5" fill="#9d96e8" font-family="sans-serif" opacity="0.75">Bur Dubai · Al Karama</text>
+        <text x="110" y="270" text-anchor="middle" font-size="7.5" fill="#7878c0" font-family="sans-serif" opacity="0.6">Al Mankhool · Satwa</text>
+
+        <!-- ====================================================== -->
+        <!-- ZONE 3 — DOWNTOWN / BUSINESS BAY                       -->
+        <!-- ====================================================== -->
+        <polygon points="220,230 170,210 205,185 215,135 240,100 280,120 330,115 380,110 400,95 440,105 450,140 430,175 410,210 380,235 340,240 280,250"
+          fill="#1d9e75" fill-opacity="0.11" stroke="#1d9e75" stroke-width="1.2" stroke-opacity="0.5"/>
+        <text x="335" y="158" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1d9e75" font-family="sans-serif" opacity="0.9">ZONE 3</text>
+        <text x="335" y="170" text-anchor="middle" font-size="8.5" fill="#1d9e75" font-family="sans-serif" opacity="0.75">Downtown · Business Bay</text>
+        <text x="335" y="182" text-anchor="middle" font-size="7.5" fill="#16876a" font-family="sans-serif" opacity="0.6">DIFC · Zabeel</text>
+        <!-- Burj Khalifa icon marker -->
+        <rect x="332" y="130" width="3" height="14" fill="#1d9e75" opacity="0.5" rx="1"/>
+        <rect x="329" y="136" width="9" height="3" fill="#1d9e75" opacity="0.3" rx="1"/>
+
+        <!-- ====================================================== -->
+        <!-- ZONE 4 — JUMEIRAH / AL SAFA (coastal strip)            -->
+        <!-- ====================================================== -->
+        <polygon points="10,245 50,260 100,275 170,280 210,270 220,230 280,250 270,295 230,320 175,330 120,325 60,310 10,295"
+          fill="#ef9f27" fill-opacity="0.11" stroke="#ef9f27" stroke-width="1.2" stroke-opacity="0.5"/>
+        <text x="130" y="308" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ef9f27" font-family="sans-serif" opacity="0.9">ZONE 4</text>
+        <text x="130" y="320" text-anchor="middle" font-size="8.5" fill="#ef9f27" font-family="sans-serif" opacity="0.75">Jumeirah · Umm Suqeim</text>
+        <text x="130" y="332" text-anchor="middle" font-size="7.5" fill="#c08020" font-family="sans-serif" opacity="0.6">Al Safa · Al Wasl</text>
+
+        <!-- ====================================================== -->
+        <!-- ZONE 5 — AL QUOZ / INDUSTRIAL (centre inland)          -->
+        <!-- ====================================================== -->
+        <polygon points="280,250 340,240 410,210 430,175 450,140 510,145 540,170 540,220 510,260 460,280 400,285 340,290 280,295 270,295"
+          fill="#d85a30" fill-opacity="0.11" stroke="#d85a30" stroke-width="1.2" stroke-opacity="0.5"/>
+        <text x="405" y="222" text-anchor="middle" font-size="9.5" font-weight="600" fill="#e8703a" font-family="sans-serif" opacity="0.9">ZONE 5</text>
+        <text x="405" y="234" text-anchor="middle" font-size="8.5" fill="#e8703a" font-family="sans-serif" opacity="0.75">Al Quoz · Industrial</text>
+        <text x="405" y="246" text-anchor="middle" font-size="7.5" fill="#b04820" font-family="sans-serif" opacity="0.6">Al Barsha · Al Khail</text>
+
+        <!-- ====================================================== -->
+        <!-- ZONE 6 — DUBAI MARINA / JLT / NEW DUBAI                -->
+        <!-- ====================================================== -->
+        <polygon points="270,295 280,295 340,290 400,285 460,280 510,260 540,220 560,225 580,255 570,300 540,335 500,355 450,360 390,355 330,345 280,330 270,310"
+          fill="#5dcaa5" fill-opacity="0.12" stroke="#5dcaa5" stroke-width="1.2" stroke-opacity="0.5"/>
+        <text x="415" y="320" text-anchor="middle" font-size="9.5" font-weight="600" fill="#5dcaa5" font-family="sans-serif" opacity="0.9">ZONE 6</text>
+        <text x="415" y="332" text-anchor="middle" font-size="8.5" fill="#5dcaa5" font-family="sans-serif" opacity="0.75">Dubai Marina · JLT</text>
+        <text x="415" y="344" text-anchor="middle" font-size="7.5" fill="#3aa88a" font-family="sans-serif" opacity="0.6">Palm Jumeirah · JVC</text>
+        <!-- Palm Jumeirah outline hint -->
+        <ellipse cx="300" cy="360" rx="22" ry="10" fill="none" stroke="#5dcaa5" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.4"/>
+        <text x="300" y="363" text-anchor="middle" font-size="7" fill="#5dcaa5" font-family="sans-serif" opacity="0.5">Palm</text>
+
+        <!-- ====================================================== -->
+        <!-- ZONE 7 — JAFZA / JEBEL ALI (far west industrial)       -->
+        <!-- ====================================================== -->
+        <polygon points="540,170 600,160 660,155 720,150 760,148 760,280 700,290 640,295 580,290 560,265 560,225 540,220"
+          fill="#e24b4a" fill-opacity="0.10" stroke="#e24b4a" stroke-width="1.2" stroke-opacity="0.45"/>
+        <text x="650" y="215" text-anchor="middle" font-size="9.5" font-weight="600" fill="#e86a69" font-family="sans-serif" opacity="0.9">ZONE 7</text>
+        <text x="650" y="227" text-anchor="middle" font-size="8.5" fill="#e86a69" font-family="sans-serif" opacity="0.75">JAFZA · Jebel Ali</text>
+        <text x="650" y="239" text-anchor="middle" font-size="7.5" fill="#b03a38" font-family="sans-serif" opacity="0.6">DWC · Dubai South</text>
+        <!-- Port indicator -->
+        <rect x="700" y="155" width="50" height="30" fill="none" stroke="#e24b4a" stroke-width="0.8" stroke-dasharray="2,2" opacity="0.35" rx="2"/>
+        <text x="725" y="168" text-anchor="middle" font-size="7" fill="#e86a69" font-family="sans-serif" opacity="0.6">Jebel Ali</text>
+        <text x="725" y="178" text-anchor="middle" font-size="7" fill="#e86a69" font-family="sans-serif" opacity="0.6">Port</text>
+
+        <!-- ====================================================== -->
+        <!-- EAST / INLAND AREA — Al Awir / DubaiLand (filler)      -->
+        <!-- ====================================================== -->
+        <polygon points="400,68 760,68 760,148 720,150 660,155 600,160 540,170 510,145 450,140 440,105 400,95"
+          fill="#1a2d44" fill-opacity="0.5" stroke="#253c55" stroke-width="0.8" stroke-opacity="0.4"/>
+        <text x="580" y="110" text-anchor="middle" font-size="9" fill="#4e6e8a" font-family="sans-serif" opacity="0.7">Al Awir · Dubailand</text>
+        <text x="580" y="122" text-anchor="middle" font-size="7.5" fill="#3a5470" font-family="sans-serif" opacity="0.55">Dubai Silicon Oasis · Academic City</text>
+
+        <!-- ====================================================== -->
+        <!-- SOUTHERN AREA — below zone 6 & 7 (desert/expansion)    -->
+        <!-- ====================================================== -->
+        <polygon points="270,310 280,330 330,345 390,355 450,360 500,355 540,335 570,300 580,290 640,295 700,290 760,280 760,400 0,400 0,295 10,295 60,310 120,325 175,330 230,320 270,310"
+          fill="#0f1e30" fill-opacity="0.7" stroke="#1a2d44" stroke-width="0.5"/>
+        <text x="380" y="385" text-anchor="middle" font-size="8.5" fill="#2d4a6a" font-family="sans-serif" opacity="0.6">Southern Expansion Zone · MBR Solar Park · Hatta Road Corridor</text>
+
+        <!-- ====================================================== -->
+        <!-- MAJOR ROADS OVERLAY                                     -->
+        <!-- ====================================================== -->
+        <!-- Al Khail Road -->
+        <path d="M450,68 L460,140 L460,280 L450,360" stroke="#2a4060" stroke-width="1" fill="none" stroke-dasharray="5,3" opacity="0.45"/>
+        <text x="452" y="195" font-size="7" fill="#2a4060" font-family="sans-serif" opacity="0.5" transform="rotate(90,452,195)">Al Khail Road</text>
+        <!-- Airport Road -->
+        <path d="M320,68 L330,115 L340,240" stroke="#253c55" stroke-width="0.8" fill="none" stroke-dasharray="4,4" opacity="0.4"/>
+
+        <!-- ====================================================== -->
+        <!-- COORDINATE LABELS                                       -->
+        <!-- ====================================================== -->
+        <text x="12" y="395" font-size="8" fill="#2d4060" font-family="sans-serif">55.05°E</text>
+        <text x="715" y="395" font-size="8" fill="#2d4060" font-family="sans-serif">55.45°E</text>
+        <text x="4" y="240" font-size="8" fill="#2d4060" font-family="sans-serif" transform="rotate(-90,4,240)">25.1°N</text>
+        <text x="4" y="100" font-size="8" fill="#2d4060" font-family="sans-serif" transform="rotate(-90,4,100)">25.2°N</text>
+
+        <!-- Title -->
+        <text x="380" y="15" text-anchor="middle" font-size="11" font-weight="600" fill="#7a9bb8" font-family="sans-serif" letter-spacing="1">WATER IRRIGATION DISTRIBUTION ZONES — DUBAI METROPOLITAN AREA</text>
+        <line x1="80" y1="19" x2="680" y2="19" stroke="#1e3048" stroke-width="0.5"/>
+
+        <!-- Zone number badges -->
+        <circle cx="80" cy="160" r="10" fill="#378add" fill-opacity="0.25" stroke="#378add" stroke-width="0.8" opacity="0.7"/>
+        <text x="80" y="164" text-anchor="middle" font-size="9" font-weight="700" fill="#378add" font-family="sans-serif">Z1</text>
+
+        <circle cx="310" cy="98" r="10" fill="#c084fc" fill-opacity="0.2" stroke="#c084fc" stroke-width="0.8" opacity="0.7"/>
+        <text x="310" y="102" text-anchor="middle" font-size="9" font-weight="700" fill="#c084fc" font-family="sans-serif">Z8</text>
+
+        <circle cx="90" cy="255" r="10" fill="#7f77dd" fill-opacity="0.2" stroke="#7f77dd" stroke-width="0.8" opacity="0.7"/>
+        <text x="90" y="259" text-anchor="middle" font-size="9" font-weight="700" fill="#9d96e8" font-family="sans-serif">Z2</text>
+
+        <circle cx="335" cy="145" r="10" fill="#1d9e75" fill-opacity="0.2" stroke="#1d9e75" stroke-width="0.8" opacity="0.7"/>
+        <text x="335" y="149" text-anchor="middle" font-size="9" font-weight="700" fill="#1d9e75" font-family="sans-serif">Z3</text>
+
+        <circle cx="110" cy="300" r="10" fill="#ef9f27" fill-opacity="0.2" stroke="#ef9f27" stroke-width="0.8" opacity="0.7"/>
+        <text x="110" y="304" text-anchor="middle" font-size="9" font-weight="700" fill="#ef9f27" font-family="sans-serif">Z4</text>
+
+        <circle cx="405" cy="200" r="10" fill="#d85a30" fill-opacity="0.2" stroke="#d85a30" stroke-width="0.8" opacity="0.7"/>
+        <text x="405" y="204" text-anchor="middle" font-size="9" font-weight="700" fill="#e8703a" font-family="sans-serif">Z5</text>
+
+        <circle cx="415" cy="300" r="10" fill="#5dcaa5" fill-opacity="0.2" stroke="#5dcaa5" stroke-width="0.8" opacity="0.7"/>
+        <text x="415" y="304" text-anchor="middle" font-size="9" font-weight="700" fill="#5dcaa5" font-family="sans-serif">Z6</text>
+
+        <circle cx="650" cy="195" r="10" fill="#e24b4a" fill-opacity="0.2" stroke="#e24b4a" stroke-width="0.8" opacity="0.7"/>
+        <text x="650" y="199" text-anchor="middle" font-size="9" font-weight="700" fill="#e86a69" font-family="sans-serif">Z7</text>
+
+      </svg>
+      <div class="mtooltip" id="mtt"></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="panel"><div class="ph"><div class="phl"><span class="pd pdg"></span>Operational</div><span style="font-size:20px;font-weight:500;color:#3ecfa0">38</span></div><div style="font-size:12px;color:#7a9bb8">79% of all tanks active and running within nominal parameters</div></div>
+    <div class="panel"><div class="ph"><div class="phl"><span class="pd pda"></span>Maintenance</div><span style="font-size:20px;font-weight:500;color:#ba7517">4</span></div><div style="font-size:12px;color:#7a9bb8">Scheduled servicing — ETA varies. Group A·C·D affected.</div></div>
+    <div class="panel"><div class="ph"><div class="phl"><span class="pd pdr"></span>Offline</div><span style="font-size:20px;font-weight:500;color:#a32d2d">6</span></div><div style="font-size:12px;color:#7a9bb8">3 unplanned faults detected. Field teams dispatched.</div></div>
+  </div>
+</div>
+
+<!-- TANKS -->
+<div class="section" id="sec-tanks">
+  <div class="stat-row">
+    <div class="scard"><div class="slbl">Avg fill level</div><div class="sval" id="avg-fill">--</div><div class="sunit">% across all tanks</div></div>
+    <div class="scard"><div class="slbl">Avg pressure</div><div class="sval" id="avg-psi">--</div><div class="sunit">bar</div></div>
+    <div class="scard"><div class="slbl">Avg temperature</div><div class="sval" id="avg-temp">--</div><div class="sunit">°C</div></div>
+    <div class="scard"><div class="slbl">Total capacity</div><div class="sval" id="tot-cap">--</div><div class="sunit">ML</div></div>
+  </div>
+  <div class="filter-bar" id="tank-filters">
+    <button class="fbtn active" data-f="all">All tanks</button>
+    <button class="fbtn" data-f="op">Operational</button>
+    <button class="fbtn" data-f="maint">Maintenance</button>
+    <button class="fbtn" data-f="off">Offline</button>
+    <button class="fbtn" data-f="A">Group A</button>
+    <button class="fbtn" data-f="B">Group B</button>
+    <button class="fbtn" data-f="C">Group C</button>
+    <button class="fbtn" data-f="D">Group D</button>
+    <button class="fbtn" data-f="E">Group E</button>
+    <button class="fbtn" data-f="F">Group F</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px" id="tank-cards"></div>
+</div>
+
+<!-- GROUPS -->
+<div class="section" id="sec-groups">
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:1rem" id="group-cards"></div>
+  <div class="panel">
+    <div class="ph"><div class="phl"><span class="pd pdb"></span>Group capacity comparison</div></div>
+    <div style="position:relative;width:100%;height:220px"><canvas id="grpBar"></canvas></div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="section" id="sec-analytics">
+  <div class="grid2">
+    <div class="panel">
+      <div class="ph"><div class="phl"><span class="pd pdb"></span>24-hour throughput trend (ML/hr)</div></div>
+      <div style="position:relative;width:100%;height:200px"><canvas id="an-line"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="phl"><span class="pd pdg"></span>Fill level distribution</div></div>
+      <div style="position:relative;width:100%;height:200px"><canvas id="an-bar"></canvas></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="ph"><div class="phl"><span class="pd pda"></span>Pressure readings — key stations</div></div>
+      <div class="gauge-grid" id="gauges"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="phl"><span class="pd pdp"></span>Status over time (7-day)</div></div>
+      <div style="position:relative;width:100%;height:160px"><canvas id="an-stacked"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ALERTS -->
+<div class="section" id="sec-alerts">
+  <div class="stat-row">
+    <div class="scard"><div class="slbl">Critical</div><div class="sval" style="color:#a32d2d" id="alc-cr">3</div><div class="sunit">unresolved</div></div>
+    <div class="scard"><div class="slbl">Warnings</div><div class="sval" style="color:#ba7517" id="alc-wa">5</div><div class="sunit">active</div></div>
+    <div class="scard"><div class="slbl">Resolved today</div><div class="sval" style="color:#3ecfa0">12</div><div class="sunit">since 00:00</div></div>
+    <div class="scard"><div class="slbl">Avg response</div><div class="sval">8</div><div class="sunit">minutes</div></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><div class="phl"><span class="pd pdr"></span>Alert feed — real time</div><span class="rtpulse" style="font-size:11px;color:#0f6e56">● streaming</span></div>
+    <div id="full-alerts"></div>
+  </div>
+</div>
+
+<!-- SPECS -->
+<div class="section" id="sec-specs">
+  <div class="panel">
+    <div class="ph"><div class="phl"><span class="pd pdb"></span>Full tank specifications</div><span style="font-size:11px;color:#4e6e8a" id="spec-count"></span></div>
+    <div class="spec-wrap"><table class="stbl">
+      <thead><tr><th>Tank ID</th><th>Group</th><th>District</th><th>Type</th><th>Cap (ML)</th><th>Fill</th><th>Pressure</th><th>Temp</th><th>Flow (ML/h)</th><th>Last service</th><th>Status</th></tr></thead>
+      <tbody id="spec-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ─── STATION DATA (all 8 zones) ───────────────────────────────────────────────
+const stations=[
+  // ZONE 1 — Group A — Deira / Old Dubai
+  {id:'TK-A01',g:'A',zone:1,dist:'Deira',type:'Potable Water',cap:5.2,fill:82,psi:3.1,temp:24,flow:1.4,svc:'2025-11-12',st:'op',mx:75,my:130},
+  {id:'TK-A02',g:'A',zone:1,dist:'Deira',type:'Potable Water',cap:5.2,fill:67,psi:3.0,temp:23,flow:1.1,svc:'2025-11-12',st:'op',mx:110,my:110},
+  {id:'TK-A03',g:'A',zone:1,dist:'Deira',type:'Desalination',cap:8.0,fill:91,psi:4.2,temp:27,flow:2.1,svc:'2025-10-05',st:'op',mx:55,my:165},
+  {id:'TK-A04',g:'A',zone:1,dist:'Deira',type:'Potable Water',cap:5.2,fill:0,psi:0.0,temp:22,flow:0,svc:'2025-09-01',st:'off',mx:140,my:90},
+  {id:'TK-A05',g:'A',zone:1,dist:'Deira',type:'Storage',cap:12.0,fill:45,psi:2.8,temp:25,flow:0,svc:'2026-01-20',st:'maint',mx:40,my:150},
+  {id:'TK-A06',g:'A',zone:1,dist:'Deira',type:'Potable Water',cap:5.2,fill:73,psi:3.2,temp:24,flow:1.3,svc:'2025-12-10',st:'op',mx:130,my:145},
+  // ZONE 2 — Group G — Bur Dubai / Al Karama  ★ NEW
+  {id:'TK-G01',g:'G',zone:2,dist:'Bur Dubai',type:'Potable Water',cap:6.5,fill:78,psi:3.3,temp:25,flow:1.6,svc:'2025-12-15',st:'op',mx:90,my:240},
+  {id:'TK-G02',g:'G',zone:2,dist:'Al Karama',type:'Storage',cap:9.0,fill:61,psi:2.9,temp:24,flow:1.2,svc:'2026-01-10',st:'op',mx:135,my:258},
+  {id:'TK-G03',g:'G',zone:2,dist:'Al Mankhool',type:'Potable Water',cap:5.5,fill:0,psi:0.0,temp:22,flow:0,svc:'2025-08-30',st:'off',mx:70,my:260},
+  {id:'TK-G04',g:'G',zone:2,dist:'Bur Dubai',type:'Desalination',cap:11.0,fill:85,psi:4.1,temp:26,flow:2.3,svc:'2025-11-20',st:'op',mx:155,my:230},
+  {id:'TK-G05',g:'G',zone:2,dist:'Al Karama',type:'Storage',cap:7.5,fill:42,psi:2.5,temp:24,flow:0,svc:'2026-02-05',st:'maint',mx:115,my:278},
+  // ZONE 3 — Group C — Downtown / Business Bay
+  {id:'TK-C01',g:'C',zone:3,dist:'Downtown',type:'Potable Water',cap:5.5,fill:79,psi:3.1,temp:24,flow:1.3,svc:'2025-12-05',st:'op',mx:340,my:135},
+  {id:'TK-C02',g:'C',zone:3,dist:'Business Bay',type:'Storage',cap:11.0,fill:0,psi:0.0,temp:22,flow:0,svc:'2025-07-22',st:'maint',mx:370,my:175},
+  {id:'TK-C03',g:'C',zone:3,dist:'Downtown',type:'Potable Water',cap:5.5,fill:84,psi:3.3,temp:25,flow:1.5,svc:'2026-01-08',st:'op',mx:290,my:195},
+  // ZONE 4 — Group B — Jumeirah / Al Safa
+  {id:'TK-B01',g:'B',zone:4,dist:'Jumeirah',type:'Potable Water',cap:6.0,fill:88,psi:3.4,temp:25,flow:1.7,svc:'2025-11-30',st:'op',mx:100,my:295},
+  {id:'TK-B02',g:'B',zone:4,dist:'Umm Suqeim',type:'Storage',cap:10.0,fill:55,psi:2.9,temp:24,flow:1.0,svc:'2026-02-01',st:'op',mx:140,my:315},
+  {id:'TK-B03',g:'B',zone:4,dist:'Jumeirah',type:'Potable Water',cap:6.0,fill:0,psi:0.0,temp:23,flow:0,svc:'2025-08-14',st:'off',mx:65,my:275},
+  {id:'TK-B04',g:'B',zone:4,dist:'Al Safa',type:'Desalination',cap:9.0,fill:62,psi:4.0,temp:28,flow:1.9,svc:'2025-10-20',st:'op',mx:175,my:310},
+  // ZONE 5 — Group D — Al Quoz / Industrial
+  {id:'TK-D01',g:'D',zone:5,dist:'Al Quoz',type:'Industrial',cap:14.0,fill:70,psi:5.1,temp:29,flow:3.2,svc:'2025-10-30',st:'op',mx:430,my:200},
+  {id:'TK-D02',g:'D',zone:5,dist:'Al Quoz',type:'Storage',cap:10.0,fill:33,psi:2.5,temp:24,flow:0,svc:'2026-02-10',st:'maint',mx:470,my:240},
+  {id:'TK-D03',g:'D',zone:5,dist:'Al Barsha',type:'Potable Water',cap:6.0,fill:77,psi:3.0,temp:24,flow:1.2,svc:'2025-12-18',st:'op',mx:395,my:250},
+  {id:'TK-D04',g:'D',zone:5,dist:'Al Quoz',type:'Potable Water',cap:6.0,fill:0,psi:0.0,temp:22,flow:0,svc:'2025-07-05',st:'off',mx:505,my:175},
+  // ZONE 6 — Group H — Dubai Marina / JLT  ★ NEW
+  {id:'TK-H01',g:'H',zone:6,dist:'Dubai Marina',type:'Potable Water',cap:8.0,fill:76,psi:3.5,temp:26,flow:2.0,svc:'2025-12-20',st:'op',mx:385,my:315},
+  {id:'TK-H02',g:'H',zone:6,dist:'JLT',type:'Desalination',cap:14.0,fill:88,psi:4.8,temp:27,flow:3.4,svc:'2025-11-25',st:'op',mx:440,my:335},
+  {id:'TK-H03',g:'H',zone:6,dist:'JVC',type:'Storage',cap:10.0,fill:52,psi:2.7,temp:25,flow:1.1,svc:'2026-01-30',st:'op',mx:490,my:320},
+  {id:'TK-H04',g:'H',zone:6,dist:'Palm Jumeirah',type:'Potable Water',cap:7.5,fill:0,psi:0.0,temp:23,flow:0,svc:'2025-09-10',st:'off',mx:330,my:345},
+  {id:'TK-H05',g:'H',zone:6,dist:'Dubai Marina',type:'Industrial',cap:12.0,fill:65,psi:3.9,temp:27,flow:2.5,svc:'2025-10-15',st:'op',mx:355,my:330},
+  {id:'TK-H06',g:'H',zone:6,dist:'JLT',type:'Storage',cap:9.5,fill:38,psi:2.4,temp:25,flow:0,svc:'2026-03-01',st:'maint',mx:415,my:350},
+  // ZONE 7 — Group E — JAFZA / Jebel Ali
+  {id:'TK-E01',g:'E',zone:7,dist:'JAFZA',type:'Industrial',cap:18.0,fill:65,psi:6.0,temp:32,flow:4.1,svc:'2025-11-05',st:'op',mx:630,my:185},
+  {id:'TK-E02',g:'E',zone:7,dist:'Jebel Ali',type:'Desalination',cap:12.0,fill:0,psi:0.0,temp:22,flow:0,svc:'2025-06-12',st:'off',mx:680,my:210},
+  {id:'TK-E03',g:'E',zone:7,dist:'Dubai South',type:'Storage',cap:16.0,fill:81,psi:4.5,temp:27,flow:2.8,svc:'2025-09-22',st:'op',mx:710,my:175},
+  // ZONE 8 — Group F — Sharjah Border / Mirdif
+  {id:'TK-F01',g:'F',zone:8,dist:'Mirdif',type:'Potable Water',cap:7.0,fill:90,psi:3.6,temp:25,flow:1.8,svc:'2025-12-28',st:'op',mx:310,my:88},
+  {id:'TK-F02',g:'F',zone:8,dist:'Al Rashidiya',type:'Storage',cap:9.0,fill:71,psi:3.0,temp:24,flow:1.4,svc:'2025-11-15',st:'op',mx:360,my:100},
+];
+
+// ─── ZONE CONFIG (for real-time overlays) ────────────────────────────────────
+const zoneConfig={
+  1:{id:'zone-overlay-1',color:'#378add',label:'Z1 · Deira'},
+  2:{id:'zone-overlay-2',color:'#7f77dd',label:'Z2 · Bur Dubai'},
+  3:{id:'zone-overlay-3',color:'#1d9e75',label:'Z3 · Downtown'},
+  4:{id:'zone-overlay-4',color:'#ef9f27',label:'Z4 · Jumeirah'},
+  5:{id:'zone-overlay-5',color:'#d85a30',label:'Z5 · Al Quoz'},
+  6:{id:'zone-overlay-6',color:'#5dcaa5',label:'Z6 · Marina'},
+  7:{id:'zone-overlay-7',color:'#e24b4a',label:'Z7 · JAFZA'},
+  8:{id:'zone-overlay-8',color:'#c084fc',label:'Z8 · Mirdif'},
+};
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const stCol={op:'#1d9e75',maint:'#ef9f27',off:'#e24b4a'};
+const stLbl={op:'Operational',maint:'Maintenance',off:'Offline'};
+const chipCls={op:'cg',maint:'ca',off:'cr'};
+const axC='rgba(180,210,235,0.45)';
+const gdC='rgba(255,255,255,0.06)';
+
+// Live station state (fill/psi/flow update in real-time)
+const liveState={};
+stations.forEach(s=>{ liveState[s.id]={fill:s.fill,psi:s.psi,flow:s.flow,temp:s.temp,st:s.st}; });
+
+// ─── CLOCK ───────────────────────────────────────────────────────────────────
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=n.toLocaleTimeString('en-GB');
+  document.getElementById('ddate').textContent=n.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+setInterval(tick,1000);tick();
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.navitem').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.navitem').forEach(e=>e.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(e=>e.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('sec-'+el.dataset.sec).classList.add('active');
+  });
+});
+
+// ─── MAP: inject zone real-time stat overlays ─────────────────────────────────
+const mapsvg=document.getElementById('mapsvg');
+const mwrap=document.getElementById('mapwrap');
+const mtt=document.getElementById('mtt');
+
+// Zone label positions (cx,cy for the stat bubble)
+const zoneStatPos={1:{x:80,y:185},2:{x:108,y:212},3:{x:300,y:215},4:{x:115,y:345},5:{x:455,y:265},6:{x:430,y:370},7:{x:660,y:255},8:{x:335,y:118}};
+
+// Inject SVG zone stat overlays
+Object.entries(zoneConfig).forEach(([zNum,zc])=>{
+  const pos=zoneStatPos[zNum];
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('id',zc.id);
+  // Background pill
+  const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  rect.setAttribute('x',pos.x-28);rect.setAttribute('y',pos.y-11);
+  rect.setAttribute('width','56');rect.setAttribute('height','22');
+  rect.setAttribute('rx','5');rect.setAttribute('fill',zc.color);
+  rect.setAttribute('fill-opacity','0.18');rect.setAttribute('stroke',zc.color);
+  rect.setAttribute('stroke-opacity','0.45');rect.setAttribute('stroke-width','0.8');
+  // Stat text
+  const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+  txt.setAttribute('x',pos.x);txt.setAttribute('y',pos.y+1);
+  txt.setAttribute('text-anchor','middle');txt.setAttribute('font-size','8.5');
+  txt.setAttribute('font-weight','600');txt.setAttribute('fill',zc.color);
+  txt.setAttribute('font-family','sans-serif');txt.setAttribute('id',zc.id+'-txt');
+  txt.textContent='— ML/h';
+  // Flow dot
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  dot.setAttribute('cx',pos.x-20);dot.setAttribute('cy',pos.y-1);
+  dot.setAttribute('r','3');dot.setAttribute('fill',zc.color);
+  const anim=document.createElementNS('http://www.w3.org/2000/svg','animate');
+  anim.setAttribute('attributeName','opacity');anim.setAttribute('values','1;0.2;1');
+  anim.setAttribute('dur',(1.5+parseInt(zNum)*0.2)+'s');anim.setAttribute('repeatCount','indefinite');
+  dot.appendChild(anim);
+  g.appendChild(rect);g.appendChild(txt);g.appendChild(dot);
+  mapsvg.appendChild(g);
+});
+
+// ─── MAP: inject station pins ────────────────────────────────────────────────
+const pinEls={};
+stations.forEach(s=>{
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('class','mpin');
+  const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  ring.setAttribute('cx',s.mx);ring.setAttribute('cy',s.my);ring.setAttribute('r','11');
+  ring.setAttribute('fill',stCol[s.st]);ring.setAttribute('opacity','0.18');
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',s.mx);c.setAttribute('cy',s.my);c.setAttribute('r','5');
+  c.setAttribute('fill',stCol[s.st]);c.setAttribute('stroke','rgba(255,255,255,0.7)');c.setAttribute('stroke-width','1.2');
+  c.setAttribute('id','pin-dot-'+s.id);
+  if(s.st==='op'){
+    const pulse=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    pulse.setAttribute('cx',s.mx);pulse.setAttribute('cy',s.my);pulse.setAttribute('r','5');
+    pulse.setAttribute('fill','none');pulse.setAttribute('stroke',stCol[s.st]);pulse.setAttribute('stroke-width','1.2');
+    pulse.setAttribute('opacity','0.6');
+    const anim=document.createElementNS('http://www.w3.org/2000/svg','animate');
+    anim.setAttribute('attributeName','r');anim.setAttribute('values','5;13;5');anim.setAttribute('dur','2.8s');anim.setAttribute('repeatCount','indefinite');
+    const anim2=document.createElementNS('http://www.w3.org/2000/svg','animate');
+    anim2.setAttribute('attributeName','opacity');anim2.setAttribute('values','0.6;0;0.6');anim2.setAttribute('dur','2.8s');anim2.setAttribute('repeatCount','indefinite');
+    pulse.appendChild(anim);pulse.appendChild(anim2);
+    g.appendChild(pulse);
+  }
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',s.mx);t.setAttribute('y',s.my+17);
+  t.setAttribute('text-anchor','middle');t.setAttribute('font-size','7');
+  t.setAttribute('fill','rgba(180,210,235,0.7)');t.setAttribute('font-family','sans-serif');
+  t.textContent=s.id;
+  g.appendChild(ring);g.appendChild(c);g.appendChild(t);
+  g.addEventListener('mouseenter',()=>{
+    const ls=liveState[s.id];
+    mtt.innerHTML=`<strong>${s.id} — ${s.dist}</strong>
+      <div class="mtr"><span>Zone</span><span style="color:${zoneConfig[s.zone].color};font-weight:500">${zoneConfig[s.zone].label}</span></div>
+      <div class="mtr"><span>Status</span><span style="color:${stCol[ls.st]};font-weight:500">${stLbl[ls.st]}</span></div>
+      <div class="mtr"><span>Fill</span><span>${ls.fill}%</span></div>
+      <div class="mtr"><span>Pressure</span><span>${ls.psi} bar</span></div>
+      <div class="mtr"><span>Temp</span><span>${ls.temp}°C</span></div>
+      <div class="mtr"><span>Flow</span><span>${ls.flow} ML/h</span></div>`;
+    mtt.style.display='block';
+  });
+  g.addEventListener('mousemove',e=>{
+    const r=mwrap.getBoundingClientRect();
+    let l=e.clientX-r.left+12,tp=e.clientY-r.top+12;
+    if(l+175>r.width)l=e.clientX-r.left-180;
+    mtt.style.left=l+'px';mtt.style.top=tp+'px';
+  });
+  g.addEventListener('mouseleave',()=>mtt.style.display='none');
+  mapsvg.appendChild(g);
+  pinEls[s.id]={dot:c,ring};
+});
+
+// ─── DERIVED COUNTS ───────────────────────────────────────────────────────────
+function getOpCount(){return stations.filter(s=>liveState[s.id].st==='op').length;}
+function getOffCount(){return stations.filter(s=>liveState[s.id].st==='off').length;}
+function getMaintCount(){return stations.filter(s=>liveState[s.id].st==='maint').length;}
+
+const avgFill=Math.round(stations.reduce((a,s)=>a+s.fill,0)/stations.length);
+const avgPsi=(stations.filter(s=>s.psi>0).reduce((a,s)=>a+s.psi,0)/stations.filter(s=>s.psi>0).length).toFixed(1);
+const avgTemp=Math.round(stations.reduce((a,s)=>a+s.temp,0)/stations.length);
+const totCap=stations.reduce((a,s)=>a+s.cap,0).toFixed(1);
+document.getElementById('avg-fill').textContent=avgFill;
+document.getElementById('avg-psi').textContent=avgPsi;
+document.getElementById('avg-temp').textContent=avgTemp;
+document.getElementById('tot-cap').textContent=totCap;
+
+// Update KPI overview counts
+function refreshKpiCounts(){
+  document.getElementById('k-off').textContent=getOffCount();
+}
+refreshKpiCounts();
+
+// ─── CHARTS SETUP ─────────────────────────────────────────────────────────────
+const hrs6=['06:00','08:00','10:00','12:00','14:00','Now'];
+const tpData=[18.2,21.4,19.8,23.1,22.5,24.0];
+new Chart(document.getElementById('lineOv'),{type:'line',data:{labels:hrs6,datasets:[{data:tpData,borderColor:'#378add',backgroundColor:'rgba(55,138,221,0.07)',tension:0.45,pointRadius:3,pointBackgroundColor:'#378add',fill:true,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:axC,font:{size:10}},grid:{color:gdC}},y:{ticks:{color:axC,font:{size:10}},grid:{color:gdC}}}}});
+
+const donutChart=new Chart(document.getElementById('donutOv'),{type:'doughnut',data:{labels:['Operational','Maintenance','Offline'],datasets:[{data:[getOpCount(),getMaintCount(),getOffCount()],backgroundColor:['#1d9e75','#ef9f27','#e24b4a'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false}}}});
+const dl=document.getElementById('donut-leg');
+[['Operational',getOpCount(),'#1d9e75'],['Maintenance',getMaintCount(),'#ef9f27'],['Offline',getOffCount(),'#e24b4a']].forEach(([l,v,c])=>{
+  dl.innerHTML+=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px"><div style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:${c};display:inline-block"></span><span style="font-size:12px;color:#7a9bb8">${l}</span></div><span style="font-size:12px;font-weight:500;color:#e2edf7" id="dl-${l.toLowerCase()}">${v}</span></div>`;
+});
+
+const grps=['A','B','C','D','E','F','G','H'];
+const grpOp=[4,3,2,2,2,2,3,4],grpMaint=[1,0,1,1,0,0,1,1],grpOff=[1,1,0,1,1,0,1,1];
+new Chart(document.getElementById('barOv'),{type:'bar',data:{labels:grps.map(g=>'Grp '+g),datasets:[{label:'Operational',data:grpOp,backgroundColor:'#1d9e75',borderRadius:3,borderSkipped:false},{label:'Maintenance',data:grpMaint,backgroundColor:'#ef9f27',borderRadius:3,borderSkipped:false},{label:'Offline',data:grpOff,backgroundColor:'#d3d1c7',borderRadius:3,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{color:axC,font:{size:10}},grid:{color:gdC}},y:{stacked:true,ticks:{color:axC,font:{size:10},stepSize:2},grid:{color:gdC}}}}});
+
+// ─── ALERTS ───────────────────────────────────────────────────────────────────
+const alerts=[
+  {t:'14:32',txt:'TK-A03 pressure normalized — 4.2 bar restored',ic:'g'},
+  {t:'14:18',txt:'TK-C02 entered scheduled maintenance window',ic:'a'},
+  {t:'14:05',txt:'TK-G04 desalination output at 2.3 ML/h — nominal',ic:'g'},
+  {t:'13:55',txt:'Group D flush cycle completed successfully',ic:'g'},
+  {t:'13:40',txt:'TK-B03 offline — vibration sensor fault',ic:'r'},
+  {t:'13:30',txt:'TK-H04 offline — Palm feeder line fault detected',ic:'r'},
+  {t:'13:12',txt:'TK-A05 service started — ETA 3h',ic:'a'},
+  {t:'12:58',txt:'Zone 6 Marina flow rate nominal — 9.0 ML/h total',ic:'g'},
+  {t:'12:30',txt:'TK-E02 shutdown — decommission review',ic:'r'},
+  {t:'12:10',txt:'TK-D04 offline — power fault detected',ic:'r'},
+  {t:'11:50',txt:'TK-G03 offline — line break in Al Mankhool',ic:'r'},
+  {t:'11:45',txt:'Zone 2 Bur Dubai — 3 of 5 tanks active',ic:'a'},
+  {t:'11:20',txt:'TK-D02 maintenance scheduled for 14:00',ic:'a'},
+];
+function buildAlertItem(a){return`<div class="aitem"><span class="at">${a.t}</span><span class="aic ${a.ic==='g'?'aig':a.ic==='a'?'aia':'air'}">${a.ic==='g'?'✓':a.ic==='a'?'!':'✕'}</span><span class="atx">${a.txt}</span></div>`;}
+document.getElementById('ov-alerts').innerHTML=alerts.slice(0,5).map(buildAlertItem).join('');
+document.getElementById('full-alerts').innerHTML=alerts.map(buildAlertItem).join('');
+
+// ─── GROUPS PANEL ─────────────────────────────────────────────────────────────
+const grpInfo=[
+  {name:'Group A',dist:'Deira',zone:'Zone 1',tanks:6,op:4,cap:41.6,color:'#378add'},
+  {name:'Group B',dist:'Jumeirah / Al Safa',zone:'Zone 4',tanks:4,op:3,cap:31.0,color:'#ef9f27'},
+  {name:'Group C',dist:'Downtown / Business Bay',zone:'Zone 3',tanks:3,op:2,cap:22.0,color:'#1d9e75'},
+  {name:'Group D',dist:'Al Quoz / Industrial',zone:'Zone 5',tanks:4,op:2,cap:36.0,color:'#d85a30'},
+  {name:'Group E',dist:'JAFZA / Jebel Ali',zone:'Zone 7',tanks:3,op:2,cap:46.0,color:'#e24b4a'},
+  {name:'Group F',dist:'Mirdif / Al Rashidiya',zone:'Zone 8',tanks:2,op:2,cap:16.0,color:'#c084fc'},
+  {name:'Group G',dist:'Bur Dubai / Al Karama',zone:'Zone 2 ★',tanks:5,op:3,cap:39.5,color:'#7f77dd'},
+  {name:'Group H',dist:'Dubai Marina / JLT',zone:'Zone 6 ★',tanks:6,op:4,cap:61.0,color:'#5dcaa5'},
+];
+const gcEl=document.getElementById('group-cards');
+grpInfo.forEach(g=>{
+  const pct=Math.round((g.op/g.tanks)*100);
+  gcEl.innerHTML+=`<div class="gcard">
+    <div class="gcircle" style="background:${g.color}22;color:${g.color};font-size:15px;font-weight:600">${g.name.split(' ')[1]}</div>
+    <div style="flex:1">
+      <div class="gname">${g.name} — ${g.dist}</div>
+      <div class="gmeta">${g.op}/${g.tanks} active · ${g.cap} ML · <span style="color:${g.color};font-size:10px">${g.zone}</span></div>
+      <div class="gpbar"><div class="gpfill" style="width:${pct}%;background:${g.color}"></div></div>
+    </div>
+    <div style="text-align:right"><div style="font-size:16px;font-weight:500;color:${g.color}">${pct}%</div><div style="font-size:10px;color:#4e6e8a">utilization</div></div>
+  </div>`;
+});
+new Chart(document.getElementById('grpBar'),{type:'bar',data:{labels:grpInfo.map(g=>g.name),datasets:[{label:'Capacity (ML)',data:grpInfo.map(g=>g.cap),backgroundColor:grpInfo.map(g=>g.color+'88'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:axC,font:{size:9}},grid:{color:gdC}},y:{ticks:{color:axC,font:{size:10}},grid:{color:gdC}}}}});
+
+// ─── TANK FILTERS (add G & H) ────────────────────────────────────────────────
+const tff=document.getElementById('tank-filters');
+['G','H'].forEach(g=>{
+  const b=document.createElement('button');
+  b.className='fbtn';b.dataset.f=g;b.textContent='Group '+g;
+  tff.appendChild(b);
+});
+
+function renderTankCards(filter){
+  const tc=document.getElementById('tank-cards');
+  tc.innerHTML='';
+  stations.filter(s=>{
+    if(filter==='all')return true;
+    if(['op','maint','off'].includes(filter))return liveState[s.id].st===filter;
+    return s.g===filter;
+  }).forEach(s=>{
+    const ls=liveState[s.id];
+    const fc=ls.fill>70?'#1d9e75':ls.fill>30?'#ef9f27':'#e24b4a';
+    const stClass=ls.st==='op'?'tsop':ls.st==='maint'?'tsmaint':'tsoff';
+    const zc=zoneConfig[s.zone];
+    tc.innerHTML+=`<div class="tankcard">
+      <div style="font-size:8px;color:${zc.color};margin-bottom:2px;font-weight:500">${zc.label}</div>
+      <div class="tnm">${s.id}</div>
+      <div class="tvis"><div class="tfill" id="card-fill-${s.id}" style="height:${ls.fill}%;background:${fc}22;border-top:2px solid ${fc}"></div></div>
+      <div class="tpct" id="card-pct-${s.id}">${ls.fill}%</div>
+      <div class="tst ${stClass}">${stLbl[ls.st]}</div>
+      <div style="font-size:10px;color:#4e6e8a;margin-top:2px" id="card-meta-${s.id}">${ls.psi} bar · ${ls.temp}°C</div>
+    </div>`;
+  });
+}
+renderTankCards('all');
+document.getElementById('tank-filters').querySelectorAll('.fbtn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+    renderTankCards(this.dataset.f);
+  });
+});
+
+// ─── ANALYTICS CHARTS ─────────────────────────────────────────────────────────
+const hrs24=['00','02','04','06','08','10','12','14','16','18','20','22','Now'];
+const tpLong=[18,16,15,21,26,28,30,32,29,27,25,22,31];
+new Chart(document.getElementById('an-line'),{type:'line',data:{labels:hrs24,datasets:[{data:tpLong,borderColor:'#378add',backgroundColor:'rgba(55,138,221,0.07)',tension:0.45,pointRadius:2,fill:true,borderWidth:1.8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:axC,font:{size:10},maxRotation:0},grid:{color:gdC}},y:{ticks:{color:axC,font:{size:10}},grid:{color:gdC}}}}});
+
+const fillBuckets=['0-20%','20-40%','40-60%','60-80%','80-100%'];
+const fillCounts=[4,3,5,9,10];
+new Chart(document.getElementById('an-bar'),{type:'bar',data:{labels:fillBuckets,datasets:[{data:fillCounts,backgroundColor:['#e24b4a','#ef9f27','#fac775','#5dcaa5','#1d9e75'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:axC,font:{size:11}},grid:{color:gdC}},y:{ticks:{color:axC,font:{size:10},stepSize:1},grid:{color:gdC}}}}});
+
+const days7=['Mon','Tue','Wed','Thu','Fri','Sat','Today'];
+new Chart(document.getElementById('an-stacked'),{type:'bar',data:{labels:days7,datasets:[{label:'Operational',data:[20,21,22,21,23,22,23],backgroundColor:'#1d9e75',borderRadius:2},{label:'Maintenance',data:[5,4,4,5,4,5,4],backgroundColor:'#ef9f27',borderRadius:2},{label:'Offline',data:[6,6,5,5,4,4,4],backgroundColor:'#d3d1c7',borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{color:axC,font:{size:11}},grid:{color:gdC}},y:{stacked:true,ticks:{color:axC,font:{size:10}},grid:{color:gdC}}}}});
+
+const gaugeData=[
+  {lbl:'TK-A03',psi:4.2,max:7,temp:27},
+  {lbl:'TK-D01',psi:5.1,max:7,temp:29},
+  {lbl:'TK-E01',psi:6.0,max:7,temp:32},
+  {lbl:'TK-H02',psi:4.8,max:7,temp:27}
+];
+const gc2=document.getElementById('gauges');
+gaugeData.forEach(g=>{
+  const pct=g.psi/g.max;
+  const r=36,cx=50,cy=50,sw=7;
+  const angle=Math.PI*pct;
+  const x2=cx+r*Math.cos(Math.PI+angle);
+  const y2=cy+r*Math.sin(Math.PI+angle);
+  const lf=pct>0.5?1:0;
+  const bgC='rgba(255,255,255,0.08)';
+  const valC='#c8e8f8';
+  gc2.innerHTML+=`<div class="gcw"><svg viewBox="0 0 100 60">
+    <path d="M14,50 A36,36 0 0 1 86,50" stroke="${bgC}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>
+    <path d="M14,50 A36,36 0 ${lf} 1 ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${stCol['op']}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>
+    <text x="50" y="42" text-anchor="middle" font-size="12" font-weight="500" fill="${valC}" font-family="sans-serif">${g.psi}</text>
+    <text x="50" y="52" text-anchor="middle" font-size="7" fill="#888780" font-family="sans-serif">bar</text>
+  </svg>
+  <div class="gcl">${g.lbl}</div>
+  <div class="gcv">${g.temp}°C</div></div>`;
+});
+
+// ─── SPEC TABLE ───────────────────────────────────────────────────────────────
+const sb=document.getElementById('spec-tbody');
+document.getElementById('spec-count').textContent=`${stations.length} tanks`;
+stations.forEach(s=>{
+  const ls=liveState[s.id];
+  const fc=ls.fill>70?'#1d9e75':ls.fill>30?'#ba7517':'#a32d2d';
+  const zc=zoneConfig[s.zone];
+  sb.innerHTML+=`<tr>
+    <td style="font-weight:500">${s.id}</td>
+    <td>Group ${s.g} <span style="font-size:9px;color:${zc.color}">(${zc.label})</span></td>
+    <td>${s.dist}</td><td>${s.type}</td><td>${s.cap}</td>
+    <td><div class="fbar"><div class="fbg"><div class="fbf" style="width:${ls.fill}%;background:${fc}"></div></div><span style="font-size:12px;color:${fc};font-weight:500">${ls.fill}%</span></div></td>
+    <td>${ls.psi}</td><td>${ls.temp}</td><td>${ls.flow}</td>
+    <td style="color:#7a9bb8">${s.svc}</td>
+    <td><span class="chip ${chipCls[ls.st]}">${stLbl[ls.st]}</span></td>
+  </tr>`;
+});
+
+// ─── REAL-TIME ZONE OVERLAY UPDATER ──────────────────────────────────────────
+function updateZoneOverlays(){
+  [1,2,3,4,5,6,7,8].forEach(zNum=>{
+    const zStations=stations.filter(s=>s.zone===zNum);
+    const totalFlow=zStations.reduce((a,s)=>a+(liveState[s.id].st==='op'?liveState[s.id].flow:0),0);
+    const opCnt=zStations.filter(s=>liveState[s.id].st==='op').length;
+    const zc=zoneConfig[zNum];
+    const el=document.getElementById(zc.id+'-txt');
+    if(el) el.textContent=`${opCnt} op · ${totalFlow.toFixed(1)} ML/h`;
+  });
+}
+updateZoneOverlays();
+
+// ─── REAL-TIME SIMULATION (every 2.5s) ───────────────────────────────────────
+let drift=0;
+const tpHistory=[...tpData];
+setInterval(()=>{
+  drift++;
+  const t=Date.now()/1000;
+
+  // Simulate live changes to operational tanks
+  stations.filter(s=>liveState[s.id].st==='op').forEach(s=>{
+    const ls=liveState[s.id];
+    // Fill drifts slowly ±3%
+    ls.fill=Math.min(100,Math.max(0,Math.round(s.fill+Math.sin(t*0.3+s.mx)*3)));
+    // Pressure fluctuates ±0.3 bar
+    ls.psi=Math.max(0.5,parseFloat((s.psi+Math.sin(t*0.5+s.my)*0.3).toFixed(1)));
+    // Flow fluctuates ±0.2
+    ls.flow=Math.max(0,parseFloat((s.flow+Math.sin(t*0.7+s.mx+s.my)*0.2).toFixed(1)));
+    // Temp ±1°C
+    ls.temp=Math.round(s.temp+Math.sin(t*0.2+s.mx)*1);
+  });
+
+  // Update zone overlays on map
+  updateZoneOverlays();
+
+  // Update KPI bar
+  const op=stations.filter(s=>liveState[s.id].st==='op').length;
+  const h=Math.round(79+Math.sin(drift*0.25)*1.5);
+  document.getElementById('k-op').textContent=op;
+  document.getElementById('k-health').textContent=h+'%';
+
+  // Update throughput
+  const newTp=parseFloat((31+Math.sin(drift*0.5)*3).toFixed(1));
+  document.getElementById('ov-tp').textContent=`${newTp} ML/hr now`;
+  tpHistory.shift();tpHistory.push(newTp);
+  const lc=Chart.getChart('lineOv');
+  if(lc){lc.data.datasets[0].data=[...tpHistory];lc.update('none');}
+
+  // Refresh tank cards if visible
+  const activeFilter=document.querySelector('.fbtn.active');
+  if(activeFilter) renderTankCards(activeFilter.dataset.f);
+
+},2500);
+
+// ─── LIVE ALERT FEED ─────────────────────────────────────────────────────────
+let alertTick=0;
+const liveAlerts=[
+  {t:'now',txt:'TK-A01 flow elevated — Zone 1 Deira monitoring',ic:'a'},
+  {t:'now',txt:'Zone 6 Marina — TK-H02 desalination output optimal',ic:'g'},
+  {t:'now',txt:'TK-G04 Bur Dubai pressure spike — 4.1 bar',ic:'a'},
+  {t:'now',txt:'Zone 2 Bur Dubai online — Group G sync complete',ic:'g'},
+  {t:'now',txt:'TK-D01 Al Quoz flow rate elevated — monitoring',ic:'a'},
+  {t:'now',txt:'TK-H03 JVC fill level stable at 52%',ic:'g'},
+  {t:'now',txt:'TK-A05 maintenance — 63% complete',ic:'g'},
+];
+setInterval(()=>{
+  alertTick=(alertTick+1)%liveAlerts.length;
+  const a=liveAlerts[alertTick];
+  a.t=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const fa=document.getElementById('full-alerts');
+  if(fa){fa.innerHTML=buildAlertItem(a)+fa.innerHTML;const items=fa.querySelectorAll('.aitem');if(items.length>14)items[items.length-1].remove();}
+},5000);
+</script>
